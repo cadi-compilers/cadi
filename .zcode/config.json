@@ -1,0 +1,13 @@
+{
+  "mcp": {
+    "servers": {
+      "workflow": {
+        "type": "stdio",
+        "command": "python3",
+        "args": [
+          "zcode/mcp_workflow_server.py"
+        ]
+      }
+    }
+  }
+}

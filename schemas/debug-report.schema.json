@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/debug-report.schema.json",
+  "title": "DebugReport",
+  "description": "The structured result of one debug invocation: the single earliest incorrect stage, its cause, and the routing decision.",
+  "type": "object",
+  "required": ["invocation_id", "task_id", "first_incorrect_stage", "root_cause", "disposition"],
+  "additionalProperties": true,
+  "properties": {
+    "invocation_id": { "type": "string", "pattern": "^DBG[0-9]+$" },
+    "task_id": { "type": "string", "pattern": "^T[0-9]+$" },
+    "symptom": { "type": "string" },
+    "reproduction": { "type": "string" },
+    "first_incorrect_stage": { "type": "string", "minLength": 1 },
+    "root_cause": { "type": "string" },
+    "evidence": { "type": "string" },
+    "recommended_fix": { "type": "string" },
+    "regression_test": { "type": "string" },
+    "disposition": { "type": "string", "enum": ["LOCAL_FIX", "DESIGN_ISSUE"] },
+    "fix_status": { "type": "string", "enum": ["verified", "unverified"],
+      "description": "verified only when the fix was executed on a disposable copy and the minimised reproduction was observed to pass; a verified claim without evidence is treated as unverified." },
+    "fix_verification": {
+      "type": "object",
+      "description": "The evidence for fix_status: scratch (the disposable copy), revision, command, observed output and passed.",
+      "properties": {
+        "scratch": { "type": "string" },
+        "revision": { "type": "string" },
+        "command": { "type": "string" },
+        "observed": { "type": "string" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "patch": { "type": "string", "description": "A unified diff of the verified fix (LOCAL_FIX only)." },
+    "source_patterns": { "type": "array", "items": { "type": "string" },
+      "description": "The memory patterns the diagnosis drew on; an adopted, verified fix promotes them." },
+    "affected_contracts": { "type": "array", "items": { "type": "string" } },
+    "affected_cases": { "type": "array", "items": { "type": "string" } },
+    "affected_files": { "type": "array", "items": { "type": "string" } },
+    "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+    "at": { "type": "string" }
+  }
+}

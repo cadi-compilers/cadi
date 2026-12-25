@@ -1,0 +1,86 @@
+# Generated workflow state for a project being built (per-project, not part of
+# the workflow itself).  Tests use temporary directories, so this only appears
+# if you deliberately initialise the workflow in this repository.
+docs/compiler-agent/
+examples/**/docs/compiler-agent/
+
+# Project inputs/artifacts a workflow run produces are not part of the
+# workflow.  Anchored to the repository root so an example (examples/**) can
+# ship its own chip.md / ops / tree.
+/build/
+/compiler/
+/tests/compiler/
+/.cache/
+/chip.md
+/CHIP_ANALYSIS.md
+/COMPILER_ARCHITECTURE.md
+/ENVIRONMENT.md
+/OPERATOR_INVENTORY.md
+/DEBUG_REPORT.md
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.eggs/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local configuration / secrets.  A project's own `.env` is an input and is
+# never committed; the **example targets** ship theirs as part of the example
+# (they contain tool paths and policy, never credentials).
+.env
+.env.*
+!examples/*/.env
+!examples/*/.env.example
+credentials*.json
+*.pem
+*.key
+/.zcode-attempts/
+/private/
+/private-*/
+
+# Build artifacts that a target project may produce
+*.o
+*.obj
+*.elf
+*.out
+*.bin
+*.log
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Node module resolution
+node_modules/
+
+
+# External operator corpus (cloned separately; may contain its own .git).
+# Anchored to the root so examples can carry their own minimal corpus.
+/ops/
+
+# Audit-memory runtime sidecars (the base is committed; its lock and
+# backup are per-machine state).
+audit-memory/memory.json.bak
+audit-memory/memory.lock
+
+# Debug-memory runtime sidecars (the base and its render are committed; the
+# lock and backup are per-machine state).
+debug-memory/memory.json.bak
+debug-memory/memory.lock
+/.workflow/

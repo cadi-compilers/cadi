@@ -1,0 +1,26 @@
+{
+  "schema": "a100-environment-lock/v1",
+  "assets": {
+    "qemu": {
+      "repository": "zuoweixia497/spacemit-ci-assets",
+      "tag": "v0.1",
+      "filename": "jdsk-qemu-v10.0.2.tar.gz",
+      "sha256": "4405ef7d03b2a9bbf4203c281d09b073d497eec418935729717aeb925be80127",
+      "directory": "jdsk-qemu-10.0.2"
+    },
+    "toolchain": {
+      "repository": "spacemit-com/toolchain",
+      "tag": "v1.1.2",
+      "filename": "spacemit-toolchain-linux-glibc-x86_64-v1.1.2.tar.xz",
+      "sha256": "3760e145c1231be981109780d24f5ad3be0874e5d34992175bc6c97b2db95cf3",
+      "directory": "toolchain-1.1.2"
+    },
+    "llvm": {
+      "repository": "spacemit-com/spine-mlir",
+      "tag": "llvm-f6ded0be897e2878612dd903f7e8bb85448269e5",
+      "filename": "llvm-f6ded0be897e2878612dd903f7e8bb85448269e5-20260923-release-x86.tar.gz",
+      "sha256": "e6e74cba4bd762dd0aa3d9232b36f6419a546b57ce18b6b53b4ffba27ed5b337",
+      "directory": "llvm-spacemit-f6ded0be"
+    }
+  }
+}

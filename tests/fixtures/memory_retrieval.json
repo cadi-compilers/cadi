@@ -1,0 +1,29 @@
+{
+  "description": "Retrospective queries from recorded failure observations, not original task transcripts. Relevant IDs identify the source episode, not a verified fix. Queries omit the recorded intervention. Fixed before the FTS5 implementation; source provenance remains in the canonical memory files.",
+  "cases": [
+    {"id": "orphan-task", "kind": "audit", "query": "task T011 is RUNNING but next=null after the owning session ended", "relevant": ["AM0228"]},
+    {"id": "missing-acceptance-test", "kind": "audit", "query": "pytest tests/test_features.py ERROR file or directory not found; task acceptance names this missing test", "relevant": ["AM0229"]},
+    {"id": "tracked-crash-dump", "kind": "audit", "query": "generated crash core dump vgcore.5135 is tracked in git", "relevant": ["AM0230"]},
+    {"id": "stale-verification", "kind": "audit", "query": "G5 FAIL G6 PASS; 103 tests passed but verification module digests are stale after code fixes", "relevant": ["AM0344"]},
+    {"id": "blocker-rotation", "kind": "audit", "query": "repeated external-blocker stop audits on unchanged state; no project change across supervisor attempts", "relevant": ["AM0456"]},
+    {"id": "lost-continuation", "kind": "audit", "query": "in-flight continuation brief disappears from PROGRESS.md after automated handoff commit", "relevant": ["AM0048", "AM0510"]},
+    {"id": "untracked-sweep", "kind": "audit", "query": "healthy sweep outputs only in temp or gitignored paths; no project revision change and supervisor kills the sweep", "relevant": ["AM0070", "AM0138", "AM0179"]},
+    {"id": "chunk-progress", "kind": "audit", "query": "case report mtimes advance but sweep is killed between chunk-level commit milestones", "relevant": ["AM0138", "AM0070", "AM0179"]},
+    {"id": "live-measurement-killed", "kind": "audit", "query": "no project revision change for 7200s while bounded measurement is running and evidence files keep advancing", "relevant": ["AM0179", "AM0138", "AM0070"]},
+    {"id": "stale-census", "kind": "audit", "query": "T042 delegated three times with no report; list-index-out-of census no longer matches current failing operators", "relevant": ["AM0202"]},
+    {"id": "grouped-crash", "kind": "debug", "query": "grouped_mm_kernel ran=3 CRASH=3; rows 0-15 match while rows 16-31 remain incorrect", "relevant": ["DM0005"]},
+    {"id": "partial-group-zero", "kind": "debug", "query": "grouped_mm_kernel bfloat16 seed 3 shape (1,16,16,16) passes but (1,15,16,16) returns zeros max error 1.16", "relevant": ["DM0006"]},
+    {"id": "nonzero-initial-state", "kind": "debug", "query": "fused_recurrent_gated_delta_rule_fwd_kernel shape (2,1,3,8,7) mismatches with nonzero h0 but matches when h0 is zero", "relevant": ["DM0008", "DM0009", "DM0010"]},
+    {"id": "rank-growing-expand", "kind": "debug", "query": "failing address expression o_k[:,None] * V + o_v[None,:] with rank-growing expands axes=[1]", "relevant": ["DM0014", "DM0015"]},
+    {"id": "intermittent-chunks", "kind": "debug", "query": "chunk_abc same cases alternate between pass and nan across repeated smoke sweeps", "relevant": ["DM0017"]},
+    {"id": "smoke-basic-disagree", "kind": "debug", "query": "basic tier 317/317 PASS but fused_recurrent_gated_delta_rule_fwd_kernel smoke tier 6/6 CRASH", "relevant": ["DM0018"]},
+    {"id": "unsupported-compile", "kind": "debug", "query": "85 compiled 10 failed 95 total; 75 compiled 2 failed 77 total; all 12 failures are TCUnsupported", "relevant": ["DM0093"]},
+    {"id": "argmin-axis", "kind": "debug", "query": "argmin_kernel two operators fail; emit_argreduce op=min x.shape=(2,128) args0=ConstScope(1) produces shape=(128,)", "relevant": ["DM0094"]},
+    {"id": "layout-dependent-hang", "kind": "debug", "query": "kkt_solve shape (2,17,3,8) hangs with fresh build roots and identical shared library hash; some process layouts finish", "relevant": ["DM0096"]},
+    {"id": "invalid-bool-read", "kind": "debug", "query": "bool shape (2,17,3) SIGSEGV rc=139; valgrind Invalid read of size 1 inside shared library", "relevant": ["DM0097"]},
+    {"id": "binary-search-values", "kind": "debug", "query": "binary-search trace WIDTH=33 BLOCK=128 static_range steps 6 kernel le=[6,1,1,1,1,1] numpy [12,12,12,12,12,14]", "relevant": ["DM0099"]},
+    {"id": "offset-three", "kind": "debug", "query": "z[bh1] got equals want plus 3.0 on rows 0..12; rows 13..15 differ", "relevant": ["DM0102"]},
+    {"id": "unrelated-audit", "kind": "audit", "query": "unrelatedzzzzquery", "relevant": []},
+    {"id": "unrelated-debug", "kind": "debug", "query": "unrelatedzzzzquery", "relevant": []}
+  ]
+}

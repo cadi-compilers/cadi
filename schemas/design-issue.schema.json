@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/design-issue.schema.json",
+  "title": "DesignIssue",
+  "description": "An architecture or interface defect raised by coding or debugging. It drives the replanning loop and must be resolved before implementation resumes.",
+  "type": "object",
+  "required": ["id", "observed_failure", "evidence", "root_cause", "proposed_change", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^I[0-9]+$" },
+    "observed_failure": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "string" },
+    "root_cause": { "type": "string" },
+    "affected_contracts": { "type": "array", "items": { "type": "string" } },
+    "affected_cases": { "type": "array", "items": { "type": "string" } },
+    "affected_files": { "type": "array", "items": { "type": "string" } },
+    "proposed_change": { "type": "string", "minLength": 1 },
+    "migrations": { "type": "array", "items": { "type": "string" } },
+    "regression_requirements": { "type": "array", "items": { "type": "string" } },
+    "status": { "type": "string", "enum": ["open", "accepted", "rejected", "applied"] }
+  }
+}

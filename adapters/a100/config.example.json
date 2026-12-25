@@ -1,0 +1,76 @@
+{
+  "project_root": ".",
+  "campaign_id": "replace-me",
+  "target": {
+    "fingerprint": "read-from-project-target-facts",
+    "facts": ["target.fact.id"]
+  },
+  "compiler": {
+    "revision_command": ["git", "rev-parse", "HEAD"],
+    "artifact": "build/generated-program",
+    "revision": ""
+  },
+  "workload": {
+    "id": "replace-me",
+    "shape": "project-defined",
+    "type": "project-defined",
+    "layout": "project-defined"
+  },
+  "invocation": {
+    "id": "replace-me",
+    "configuration": {}
+  },
+  "profiler": {
+    "tool": "perf",
+    "version": "read-from-environment-facts",
+    "reports": [
+      {"path": "evidence/profile.stat", "format": "stat"}
+    ],
+    "sources": [
+      {"uri": "https://man7.org/linux/man-pages/man1/perf-stat.1.html", "revision": "installed-tool-version", "purpose": "delimited counter output"}
+    ],
+    "attribution": {
+      "status": "unavailable",
+      "references": [],
+      "limits": "Configure project source mappings when available."
+    }
+  },
+  "commands": {
+    "profile": {
+      "stat": {
+        "command": [
+          "perf",
+          "stat",
+          "-x,",
+          "-e",
+          "cycles,instructions,cache-misses,cache-references,branches,branch-misses",
+          "-o",
+          "{project_root}/evidence/profile.stat",
+          "--",
+          "{artifact}"
+        ]
+      }
+    },
+    "fallback": {
+      "timing": ["/usr/bin/time", "-v", "-o", "{project_root}/evidence/timing.txt", "--", "{artifact}"]
+    }
+  },
+  "ir": {
+    "files": [
+      {"path": "evidence/ir/current.ir", "stage": "project-defined"}
+    ],
+    "globs": [],
+    "attribution": "project-declared origin metadata or configured dump"
+  },
+  "pass_catalog": [],
+  "pass_trace": {
+    "files": ["evidence/pass-trace.jsonl"],
+    "globs": [],
+    "line_pattern": ""
+  },
+  "recommendation_thresholds": {
+    "cache_miss_ratio": 0.1,
+    "branch_miss_ratio": 0.05,
+    "ipc": 0.5
+  }
+}

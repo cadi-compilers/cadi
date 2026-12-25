@@ -1,0 +1,178 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/parallel-evidence.schema.json",
+  "title": "ParallelEvidence",
+  "description": "The measured proof that the generated compiler actually runs more than one worker. Gate G8 is computed from this artifact: it derives the speed-up from baseline/final, requires the observed worker count to be greater than one, requires every correctness check to pass, and requires the speed-up to meet the project's declared requirement (which itself must be greater than 1.0). Being able to run in parallel is not enough; the artifact must show that it did. The evidence must be about the generated code: one compiled artifact whose work the execution resources shared, with the split recorded, so a driver fanning independent cases over processes cannot satisfy the gate.",
+  "type": "object",
+  "required": [
+    "artifact",
+    "baseline",
+    "correctness_checks",
+    "direction",
+    "final",
+    "metric",
+    "measurement",
+    "observed_workers",
+    "parallelism_scope",
+    "required_speedup",
+    "schema_version",
+    "scope",
+    "work_unit",
+    "worker_counts",
+    "worker_evidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The measured quantity (for example a wall-clock latency or a throughput), named from the project's facts."
+    },
+    "measurement": {
+      "type": "object",
+      "required": ["kind", "tool", "unit", "warmups", "samples", "steady_state"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "runtime"},
+        "tool": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "warmups": {"type": "integer", "minimum": 1},
+        "samples": {"type": "integer", "minimum": 3},
+        "steady_state": {"const": true}
+      }
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "lower_is_better",
+        "higher_is_better"
+      ]
+    },
+    "worker_counts": {
+      "type": "array",
+      "minItems": 2,
+      "description": "The worker counts that were executed; must include one and at least one greater than one.",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "baseline": {
+      "type": "number",
+      "description": "The metric measured at one worker."
+    },
+    "final": {
+      "type": "number",
+      "description": "The metric measured at the largest worker count."
+    },
+    "required_speedup": {
+      "type": "number",
+      "exclusiveMinimum": 1.0,
+      "description": "The project's declared requirement; must be greater than one so a no-op cannot satisfy the gate."
+    },
+    "observed_workers": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "How many workers were observed to actually do work at the largest worker count."
+    },
+    "correctness_checks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The correctness checks that must all pass across worker counts. Each check should cite an `evidence` path inside the project; the workflow stamps the file's sha256 when the artifact is recorded and gate G8 recomputes it. An unattested check is not accepted.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "pass"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which workload and worker counts the measurement covers."
+    },
+    "revision": {
+      "type": "string"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parallelism_scope": {
+      "type": "string",
+      "enum": [
+        "generated-code",
+        "harness"
+      ],
+      "description": "What the measured parallelism belongs to. `generated-code` is the compiler's own parallel execution path -- one compiled artifact whose work the declared execution resources share -- and is the only scope that can close a project. `harness` is a driver fanning independent compilations or cases over processes: a throughput property of the toolchain, not of the generated code, and satisfied by any serial compiler."
+    },
+    "work_unit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The parallel unit of work the artifact executes; must match EXECUTION_MODEL.work_unit."
+    },
+    "artifact": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The single compiled artifact that was run at every worker count (baseline and final must come from the same one)."
+    },
+    "worker_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "How the work was split *inside the artifact* -- the range, count or owner each worker executed. `observed_workers > 1` alone does not show that the generated code distributed anything."
+    },
+    "harness_throughput": {
+      "type": "object",
+      "description": "Optional: a driver-level fan-out measurement (independent compilations or cases over processes). Recorded for completeness; it never substitutes for the generated-code evidence.",
+      "properties": {
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline": {
+          "type": "number"
+        },
+        "final": {
+          "type": "number"
+        },
+        "worker_counts": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "observed_workers": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

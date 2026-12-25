@@ -1,0 +1,10 @@
+{
+  "group": "quickstart",
+  "cases": [
+    {"id": "add_one", "operator": "add", "shape": [1], "dtype": "int32", "comparison": {"kind": "exact"}},
+    {"id": "add_tail", "operator": "add", "shape": [17], "dtype": "int32", "comparison": {"kind": "exact"}},
+    {"id": "add_blocks", "operator": "add", "shape": [257], "dtype": "int32", "comparison": {"kind": "exact"}},
+    {"id": "matmul_tile", "operator": "matmul", "shape": [16, 16, 16], "dtype": "float16", "comparison": {"kind": "allclose", "rtol": 0.001, "atol": 0.001}},
+    {"id": "matmul_tails", "operator": "matmul", "shape": [17, 19, 23], "dtype": "float16", "comparison": {"kind": "allclose", "rtol": 0.001, "atol": 0.001}}
+  ]
+}

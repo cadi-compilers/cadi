@@ -1,0 +1,300 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/task.schema.json",
+  "title": "Task",
+  "description": "One unit of work in the implementation DAG. Tasks describe work, not agents; the scheduler binds a capable agent at run time.",
+  "type": "object",
+  "required": [
+    "id",
+    "goal",
+    "capability",
+    "dependencies",
+    "acceptance",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^T[0-9]+$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "general",
+        "discovery",
+        "coding",
+        "testing",
+        "integration",
+        "optimization-bundle"
+      ]
+    },
+    "gate": {
+      "type": "string",
+      "enum": [
+        "",
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9"
+      ]
+    },
+    "capability": {
+      "type": "string",
+      "enum": [
+        "analysis",
+        "planning",
+        "review",
+        "coding",
+        "debugging",
+        "integration",
+        "optimization",
+        "validation",
+        "audit",
+        "attack"
+      ],
+      "description": "The capability the scheduler binds an agent by. It also selects the worker's procedure and the knowledge injected into its bundle, so it is the engine's decision, never a per-task guess: a phase task authored by hand with the wrong capability receives the wrong procedure."
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^T[0-9]+$"
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Conflict domains; tasks sharing one are not scheduled together."
+    },
+    "provides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Interface ids this task publishes. Exactly one task may provide an id; every declared consumer must be ordered after it."
+    },
+    "consumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Interface ids this task is written against. Each must have exactly one producer, and this task must depend (transitively) on that producer."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "BLOCKED",
+        "READY",
+        "RUNNING",
+        "DONE",
+        "FAILED",
+        "NEEDS_VERIFICATION",
+        "DEFERRED"
+      ]
+    },
+    "assignee": {
+      "type": "string"
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "last_error": {
+      "type": "string"
+    },
+    "failure_kind": {
+      "type": "string",
+      "enum": ["", "implementation", "verification", "bookkeeping"],
+      "description": "Current finding independent of delivery status; defaults empty for legacy state."
+    },
+    "start_revision": {
+      "type": "string",
+      "description": "Revision recorded at start; completion attribution is checked against it."
+    },
+    "started_at": {
+      "type": "string",
+      "description": "When start last ran; a RUNNING task whose owner session ended is reclaimed at the next attempt."
+    },
+    "deferrals": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Historical scheduling observation; no maturity escalation requirement."
+    },
+    "coding_failures": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Consecutive executed-and-failed coding attempts on the current problem."
+    },
+    "debug_required": {
+      "type": "boolean",
+      "description": "Legacy field, no longer controls scheduling; the manager decides when diagnosis is needed."
+    },
+    "debug_request_id": {
+      "type": "string",
+      "description": "The last debug report whose disposition is still unknown."
+    },
+    "worker_debug_request": {
+      "type": "object",
+      "description": "The worker's own request for the debug hand-off (reproduction, exit_code, observed, ruled_out, suspected_stage), kept until a debug bundle consumes it."
+    },
+    "debug_pending_revision": {
+      "type": "string",
+      "description": "Historical pending-report revision; preserved on load/save, no longer maintained or used for release."
+    },
+    "debug_pending_attempts": {
+      "type": "integer",
+      "description": "The task's attempt count when the pending report was recorded; -1 means unset (legacy), which stays blocked."
+    },
+    "debug_pending_failures": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The task's coding_failures when the pending report was recorded."
+    },
+    "debug_verified_patterns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Shared patterns a verified fix drew on, promoted when the fix is adopted."
+    },
+    "replan_baseline": {
+      "type": "object",
+      "description": "Legacy replan history retained for reading old state; new replans do not reset completed tasks."
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "planner",
+        "optimizer",
+        "replanner",
+        "manager"
+      ],
+      "description": "Who authored the task; post-scan diagnostic and repair work is manager-authored."
+    },
+    "parent_task": {
+      "type": "string",
+      "description": "The task that produced this one (an optimization bundle derived from a profiling campaign, or a replanned increment)."
+    },
+    "optimization_stage": {
+      "type": "string",
+      "description": "Optional agent-chosen optimization activity label; historical stage names remain readable."
+    },
+    "bundle_passes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The compatible passes this task implements together, optionally sharing one profile and analysis."
+    },
+    "shared_analysis": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The analysis results shared across the bundle's passes, computed once and invalidated once."
+    },
+    "rollback_boundary": {
+      "type": "string",
+      "description": "The atomic unit this bundle is reverted at when it regresses."
+    },
+    "fastpath_fallback": {
+      "type": "string",
+      "description": "The general path retained by a specialization; supplied to the worker independently of activity labels."
+    },
+    "profile_artifact": {
+      "type": "string",
+      "description": "The profiling artifact that justifies a derived bundle: the evidence that a hotspot is actually where the cost is."
+    },
+    "profile_sha256": {
+      "type": "string",
+      "description": "The profile's digest stamped when the task was created, so the task can never drift from the profile behind it."
+    },
+    "profile_revision": {
+      "type": "string",
+      "description": "The revision the campaign that produced the cited profile was collected at, read from the manifest. It is what says whether the evidence predates the program the bundle changes."
+    },
+    "bundle_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Optional recommendation references supporting the batch; labels do not determine transformation legality."
+    },
+    "end_revision": {
+      "type": "string",
+      "description": "The revision the task completed at. Recorded because the field was already parsed off every worker report and read by nothing."
+    },
+    "completed_seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Historical completion order retained for state compatibility; no longer maintained or used for campaign freshness."
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "input",
+        "optimization",
+        "advisory"
+      ],
+      "default": "input"
+    },
+    "attempt_limit": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Maximum task attempts; zero means not configured."
+    }
+  }
+}

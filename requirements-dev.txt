@@ -1,0 +1,4 @@
+# Engine and MCP adapter use the Python standard library. These are test dependencies.
+pytest==8.4.2
+pytest-subtests==0.14.2
+jsonschema==4.26.0

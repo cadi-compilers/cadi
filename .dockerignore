@@ -1,0 +1,29 @@
+.git
+**/.venv
+**/venv
+**/.env
+**/.env.*
+!examples/a100/.env
+**/credentials*.json
+**/*.pem
+**/*.key
+**/memory.json.bak
+**/memory.lock
+.zcode-attempts
+private
+private-*
+*.log
+**/__pycache__
+*.pyc
+.cache
+.pytest_cache
+docs/compiler-agent
+# Local scratch and per-machine state never belong in /workflow: debug-memory
+# and audit-memory are bind-mounted over their baked copies at run time, and
+# the root-anchored run artifacts (.gitignore) are not part of the workflow.
+compiler
+debug-memory
+build
+ops
+chip.md
+**/.workflow

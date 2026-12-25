@@ -1,0 +1,27 @@
+{
+  "name": "compiler-workflow",
+  "version": "0.5.3",
+  "description": "Agent workflow for SpacemiT K3 A100 RISC-V compiler development, QEMU verification and evidence-bound repair.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "workflow",
+    "compiler",
+    "risc-v",
+    "k3-a100",
+    "qemu",
+    "agents"
+  ],
+  "commands": "./.zcode/commands",
+  "skills": "./skills",
+  "agents": "./agents",
+  "hooks": "./zcode/hooks.json",
+  "mcpServers": {
+    "workflow": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/zcode/mcp_workflow_server.py"
+      ]
+    }
+  }
+}

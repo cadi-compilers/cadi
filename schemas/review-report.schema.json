@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/review-report.schema.json",
+  "title": "ReviewReport",
+  "description": "The structured verdict of one delegated architecture review. The engine records the decision verbatim through record_review; an ambiguous decision is a parse error, never a normalization to PASS.",
+  "type": "object",
+  "required": ["target", "decision", "evidence"],
+  "additionalProperties": true,
+  "properties": {
+    "target": { "type": "string", "enum": ["architecture"] },
+    "decision": {
+      "type": "string",
+      "enum": ["PASS", "REQUEST_CHANGES", "BLOCKED"]
+    },
+    "evidence": { "type": "string", "minLength": 1 },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "area": { "type": "string" },
+          "evidence": { "type": "string" },
+          "required_change": { "type": "string" }
+        }
+      }
+    },
+    "required_changes": { "type": "array", "items": { "type": "string" } },
+    "at": { "type": "string" }
+  }
+}

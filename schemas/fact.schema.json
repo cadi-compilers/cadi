@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/fact.schema.json",
+  "title": "Fact",
+  "description": "A single statement about the target, the workload or the environment, with provenance and a confidence label.",
+  "type": "object",
+  "required": ["id", "statement", "source", "confidence", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^F[0-9]+$" },
+    "statement": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1, "description": "Document anchor or probe identifier." },
+    "confidence": {
+      "type": "string",
+      "enum": ["FACT", "ASSUMPTION", "UNKNOWN", "RUNTIME_PROBE", "EMPIRICAL"]
+    },
+    "status": { "type": "string", "enum": ["active", "refuted", "stale"] },
+    "origin": {
+      "type": "string",
+      "enum": ["input", "operator", "system"],
+      "description": "Whether this is input evidence, an operator directive, or workflow bookkeeping."
+    },
+    "category": {
+      "type": "string",
+      "description": "Generic compiler concept. Values are target-independent.",
+      "examples": [
+        "execution_model", "isa", "registers", "memory", "abi",
+        "toolchain", "runtime", "constraints", "general"
+      ]
+    }
+  }
+}

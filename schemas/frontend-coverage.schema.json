@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/frontend-coverage.schema.json",
+  "title": "FrontendCoverage",
+  "description": "Coverage counted against the source language's DECLARED surface, not against the operator corpus. The corpus is a sample: a compiler that passes every corpus case is otherwise indistinguishable from a general one. One row per construct the recorded api_spec declares, and each row accounts for the construct's PARAMETER surface -- the corpus calls constructs with their defaults, so an uncovered parameter is a refusal waiting for the next caller. Gate G5 reads this when the project recorded an api_spec; a project that recorded none is checked exactly as before.",
+  "type": "object",
+  "required": ["schema_version", "rows"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "source": { "type": "string", "description": "The specification the surface was read from." },
+    "version": { "type": "string", "description": "The version of that specification." },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["item", "status"],
+        "additionalProperties": true,
+        "properties": {
+          "item": { "type": "string", "minLength": 1, "description": "The declared construct this row accounts for; must be a name the recorded api_spec declares." },
+          "status": {
+            "enum": ["implemented", "declared-unsupported", "unimplemented"],
+            "description": "implemented: done, with evidence and with its covered parameters named. declared-unsupported: outside the declared support set, and then the refusal must be loud (see refusal_witness). unimplemented: not done; honest, and it fails the gate."
+          },
+          "parameters_covered": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Which of the construct's declared parameters this implementation handles. Every parameter the api_spec declares must appear, or the construct is implemented only for the corpus's defaults."
+          },
+          "evidence": { "type": "string", "description": "The test that exercises it. Required when status is implemented." },
+          "ir_construct": { "type": "string", "description": "The IR construct that carries this construct's support: a type, an attribute, an opcode family -- a construct, not a promise. Required when status is implemented, and symmetric to refusal_witness: the status that makes a claim must say what backs it. It is what distinguishes support that lives in a representation from a code path with the construct's name on it, so constructs sharing a language feature name one carrier and a carrier that exists once per construct is visible as a dispatcher." },
+          "refusal_witness": { "type": "string", "description": "A command that must FAIL, proving the compiler rejects the construct with a diagnostic carrying a source location instead of mis-compiling it silently. Required when status is declared-unsupported: declaring something unsupported is a legitimate answer, declaring it unsupported and silently accepting it is not." },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

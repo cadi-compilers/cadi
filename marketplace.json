@@ -1,0 +1,11 @@
+{
+  "name": "compiler-workflow",
+  "description": "Agent workflow for SpacemiT K3 A100 RISC-V compiler development.",
+  "plugins": [
+    {
+      "name": "compiler-workflow",
+      "source": "./",
+      "description": "RISC-V compiler-development skills, QEMU verification and execution-evidence hooks."
+    }
+  ]
+}

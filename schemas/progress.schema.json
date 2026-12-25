@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/progress.schema.json",
+  "title": "ProjectState",
+  "description": "The complete persistent state of one compiler-development project: the input pair, the phase, all structured artifacts and the progress log.",
+  "type": "object",
+  "required": ["schema_version", "project", "inputs", "phase", "gates", "tasks"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "project": { "type": "string" },
+    "inputs": {
+      "type": "object",
+      "required": ["chip", "ops"],
+      "additionalProperties": { "type": "string" }
+    },
+    "phase": {
+      "type": "string",
+      "enum": ["BOOTSTRAP", "ENVIRONMENT_ANALYSIS", "CHIP_ANALYSIS", "WORKLOAD_ANALYSIS",
+               "PLANNING", "PLAN_REVIEW", "IMPLEMENTATION", "DEBUGGING", "REPLANNING",
+               "INTEGRATION", "FINAL_VALIDATION", "DONE", "BLOCKED"]
+    },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "facts": { "type": "array", "items": { "$ref": "fact.schema.json" } },
+    "assumptions": { "type": "array", "items": { "$ref": "assumption.schema.json" } },
+    "decisions": { "type": "array", "items": { "$ref": "decision.schema.json" } },
+    "tasks": { "type": "array", "items": { "$ref": "task.schema.json" } },
+    "design_issues": { "type": "array", "items": { "$ref": "design-issue.schema.json" } },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "gate": { "type": "string" },
+          "target": { "type": "string" },
+          "decision": { "type": "string", "enum": ["PASS", "REQUEST_CHANGES", "BLOCKED"] },
+          "evidence": { "type": "string" },
+          "reviewer": { "type": "string" },
+          "at": { "type": "string" }
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "enum": ["PENDING", "PASS", "FAIL", "BLOCKED"] }
+    },
+    "workload": { "type": "object" },
+    "validation": { "type": "object", "additionalProperties": { "type": "boolean" } },
+    "progress_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string" },
+          "phase": { "type": "string" },
+          "event": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Starter selection of 20 operators (15 dev, 5 perf) for the public suite-v3
+# Triton operator corpus (triton-ops / triton2rv/ops), spanning all 9 operator
+# families: elementwise_reduce, matmul, norm, softmax_xent, select_scan_index,
+# attention, conv_pool, linear_attention, and quant.
+suite/dev/absolute_kernel.py
+suite/dev/argmin_tiled_kernel.py
+suite/dev/avg_pool1d_kernel_optimized.py
+suite/dev/binary_cross_entropy_elementwise_kernel.py
+suite/dev/count_nonzero_combin_kernel_1.py
+suite/dev/cross_entropy_kernel.py
+suite/dev/cyclic_jacobi_norm_kernel.py
+suite/dev/fused_gemm_gn_min_kernel.py
+suite/dev/gqa.py
+suite/dev/int8_quantization.py
+suite/dev/l1_norm_fused_kernel_2cb0f555.py
+suite/dev/matmul_kernel.py
+suite/dev/median_bool_dim_count_chunks_kernel.py
+suite/dev/softplus_kernel.py
+suite/dev/softsign_kernel.py
+suite/perf/attention_kernel.py
+suite/perf/dequantize_matmul.py
+suite/perf/erf.py
+suite/perf/matmul.py
+suite/perf/softmax_log.py

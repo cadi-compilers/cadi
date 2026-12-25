@@ -1,0 +1,133 @@
+{
+  "submission_id": "plan-v1",
+  "tasks": [
+    {
+      "task_id": "T001",
+      "goal": "Objective: one command compiles, builds, runs and compares one declared case, naming the failing stage. Owns: tools/run_case.py. Done when: the acceptance lines hold. Not here: the compiler stages themselves (T002, T003).",
+      "capability": "coding",
+      "gate": "G4",
+      "provides": [
+        "tool:run-case"
+      ],
+      "consumes": [],
+      "dependencies": [],
+      "inputs": [
+        "ops/"
+      ],
+      "outputs": [
+        "tools/run_case.py",
+        "tests/test_run_case.py"
+      ],
+      "conflicts": [
+        "tools/"
+      ],
+      "acceptance": [
+        "`python3 tools/run_case.py <case-id>` prints compile/build/run/compare stages and exits 0 for a passing case, non-zero with the failing stage named otherwise"
+      ],
+      "tests": [
+        "tests/test_run_case.py"
+      ],
+      "tags": [
+        "verification"
+      ]
+    },
+    {
+      "task_id": "T002",
+      "goal": "Objective: a typed semantic IR that carries the source semantics, with a verifier and a printer. Owns: compiler/ir/. Done when: the acceptance lines hold. Not here: lowering to machine IR (the lowering task).",
+      "capability": "coding",
+      "gate": "G4",
+      "provides": [
+        "ir:semantic"
+      ],
+      "consumes": [],
+      "dependencies": [],
+      "outputs": [
+        "compiler/ir/semantic.py",
+        "compiler/ir/verify.py",
+        "tests/test_semantic_ir.py"
+      ],
+      "conflicts": [
+        "compiler/ir/"
+      ],
+      "acceptance": [
+        "the verifier rejects one hand-built malformed module per invariant class and accepts the frontend's output"
+      ],
+      "tests": [
+        "tests/test_semantic_ir.py"
+      ],
+      "tags": [
+        "semantic-ir",
+        "depth-lane",
+        "depth:ir:L1"
+      ]
+    },
+    {
+      "task_id": "T003",
+      "goal": "Objective: the smallest declared operator runs end to end through the real pipeline and compares equal. Owns: compiler/driver.py. Done when: the acceptance lines hold. Not here: breadth across construct families (the family tasks).",
+      "capability": "coding",
+      "gate": "G4",
+      "provides": [
+        "slice:e2e"
+      ],
+      "consumes": [
+        "ir:semantic",
+        "tool:run-case"
+      ],
+      "dependencies": [
+        "T001",
+        "T002"
+      ],
+      "outputs": [
+        "compiler/driver.py",
+        "tests/test_slice.py"
+      ],
+      "conflicts": [
+        "compiler/driver.py"
+      ],
+      "acceptance": [
+        "`python3 tools/run_case.py <smallest-case>` passes through the real pipeline"
+      ],
+      "tests": [
+        "tests/test_slice.py"
+      ],
+      "tags": [
+        "vertical-slice"
+      ]
+    },
+    {
+      "task_id": "T004",
+      "goal": "Objective: dominators, loops and liveness on the semantic IR, consumed by at least one pass. Owns: compiler/analysis/. Done when: the acceptance lines hold. Not here: the passes that use them (the optimization task).",
+      "capability": "coding",
+      "gate": "G5",
+      "provides": [
+        "analysis:dominance",
+        "analysis:liveness"
+      ],
+      "consumes": [
+        "ir:semantic"
+      ],
+      "dependencies": [
+        "T002"
+      ],
+      "outputs": [
+        "compiler/analysis/dominance.py",
+        "compiler/analysis/liveness.py",
+        "tests/test_analysis.py"
+      ],
+      "conflicts": [
+        "compiler/analysis/"
+      ],
+      "acceptance": [
+        "property `analysis L1` passes and its witness (analysis disabled) fails under architecture-check --run"
+      ],
+      "tests": [
+        "tests/test_analysis.py"
+      ],
+      "tags": [
+        "depth-lane",
+        "depth:analysis:L1"
+      ]
+    }
+  ],
+  "_card": "goal = Objective / Owns / Done when / Not here (under ~600 characters); 3-5 acceptance lines; tests name files; no step lists or other task ids"
+}

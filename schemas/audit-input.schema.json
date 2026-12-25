@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/audit-input.schema.json",
+  "title": "AuditInput",
+  "description": "The bounded, repository-derived package handed to one audit session. It carries the trigger, the run's evidence surface, the retrieved cross-project defect patterns (with their detection steps) and the project's own audit memory. It never carries conversation history.",
+  "type": "object",
+  "required": ["id", "trigger", "phase"],
+  "additionalProperties": true,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "trigger": { "type": "string", "enum": ["drive", "stop", "completion"] },
+    "reason": { "type": "string" },
+    "phase": { "type": "string", "minLength": 1 },
+    "optimization_round": { "type": "integer", "minimum": 0 },
+    "objective": { "type": "object" },
+    "evidence": { "type": "object" },
+    "memory": { "type": "array", "items": { "type": "object" } },
+    "memory_total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many patterns the base holds; memory may be a subset after the input budget trims it."
+    },
+    "memory_injected_ids": { "type": "array", "items": { "type": "string" } },
+    "memory_omitted": { "type": "integer", "minimum": 0 },
+    "memory_coverage": { "type": "string", "enum": ["none", "partial", "full"] },
+    "project_memory": { "type": "array", "items": { "type": "string" } },
+    "relevant_facts": { "type": "array", "items": { "type": "string" } },
+    "consumed_memory_version": { "type": "string" },
+    "budget_chars": { "type": "integer", "minimum": 0 },
+    "session": { "type": "string" },
+    "at": { "type": "string" }
+  }
+}

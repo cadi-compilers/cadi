@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/assumption.schema.json",
+  "title": "Assumption",
+  "description": "A statement the workflow needs but cannot source from the project inputs, together with how it will be validated.",
+  "type": "object",
+  "required": ["id", "statement", "why_needed", "validation_method", "risk", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^A[0-9]+$" },
+    "statement": { "type": "string", "minLength": 1 },
+    "why_needed": { "type": "string", "minLength": 1 },
+    "validation_method": { "type": "string", "minLength": 1 },
+    "risk": { "type": "string", "enum": ["low", "medium", "high"] },
+    "status": { "type": "string", "enum": ["open", "validated", "refuted"] }
+  }
+}

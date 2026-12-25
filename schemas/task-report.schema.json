@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/task-report.schema.json",
+  "title": "TaskReport",
+  "description": "Result of a delegated attempt. Missing records are warnings; implementation, verification and bookkeeping failures route separately. Completion requires full input execution and comparison.",
+  "type": "object",
+  "required": ["outcome"],
+  "additionalProperties": true,
+  "properties": {
+    "invocation_id": { "type": "string", "pattern": "^WTI[0-9]+$" },
+    "task_id": { "type": "string", "pattern": "^T[0-9]+$" },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "context_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "outcome": {
+      "type": "string",
+      "enum": ["COMPLETED", "FAILED", "DESIGN_ISSUE", "EXTERNAL_BLOCKER"]
+    },
+    "failure_kind": { "type": "string", "enum": ["implementation", "verification", "bookkeeping"], "default": "implementation" },
+    "summary": { "type": "string" },
+    "files_changed": { "type": "array", "items": { "type": "string" } },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "command": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "observed": { "type": "string" }
+        }
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": { "type": "string", "pattern": "^(acceptance|tests)\\[[0-9]+\\]$" },
+          "command": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "observed": { "type": "string" }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": { "type": "string", "pattern": "^(acceptance|tests)\\[[0-9]+\\]$" },
+          "command": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "observed": { "type": "string" }
+        }
+      }
+    },
+    "evidence": { "type": "string" },
+    "design_issue": {
+      "type": "object",
+      "properties": {
+        "observed_failure": { "type": "string" },
+        "evidence": { "type": "string" },
+        "root_cause": { "type": "string" },
+        "proposed_change": { "type": "string" },
+        "affected_contracts": { "type": "array", "items": { "type": "string" } },
+        "affected_cases": { "type": "array", "items": { "type": "string" } },
+        "affected_files": { "type": "array", "items": { "type": "string" } },
+        "regression_requirements": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "debug_request": {
+      "type": "object",
+      "description": "Outcome FAILED only: the worker asks for the debug hand-off now. Provide a failing reproduction and any tested hypotheses; incomplete metadata is a warning.",
+      "required": ["reproduction", "exit_code"],
+      "properties": {
+        "reproduction": { "type": "string" },
+        "exit_code": { "type": "integer" },
+        "observed": { "type": "string" },
+        "ruled_out": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["hypothesis", "command"],
+            "properties": {
+              "hypothesis": { "type": "string" },
+              "command": { "type": "string" },
+              "observed": { "type": "string" }
+            }
+          }
+        },
+        "suspected_stage": { "type": "string" }
+      }
+    },
+    "attack": {"type": "object", "properties": {"cases": {"type": "array", "maxItems": 100, "items": {"type": "object", "required": ["path", "operator", "shape"], "properties": {"path": {"type": "string"}, "operator": {"type": "string"}, "shape": {}}}}}},
+    "remaining_work": { "type": "array", "items": { "type": "string" } },
+    "used_memory": { "type": "array", "items": { "type": "string" } },
+    "end_revision": { "type": "string" },
+    "at": { "type": "string" }
+  }
+}

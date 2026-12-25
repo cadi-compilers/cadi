@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/decision.schema.json",
+  "title": "Decision",
+  "description": "An architecture or workflow decision with its evidence, the rejected alternatives and the consequences.",
+  "type": "object",
+  "required": ["id", "decision", "evidence", "alternatives", "consequences"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^D[0-9]+$" },
+    "decision": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "string" },
+    "alternatives": { "type": "string" },
+    "consequences": { "type": "string" }
+  }
+}

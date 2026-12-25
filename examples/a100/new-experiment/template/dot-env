@@ -1,0 +1,21 @@
+# Project execution paths and workflow switches (read by the workflow MCP server and workers).
+COMPILER_WORKFLOW_HOME=@WORKFLOW_HOME@
+COMPILER_PROJECT_ROOT=@PROJECT_ROOT@
+PYTHONPATH=@PROJECT_ROOT@:@PROJECT_ROOT@/ops/harness:@WORKFLOW_HOME@
+A100_PREFIX=@A100_PREFIX@
+A100_TOOLCHAIN=@A100_PREFIX@/toolchain-1.1.2
+A100_SYSROOT=@A100_PREFIX@/toolchain-1.1.2/sysroot
+A100_CROSS_PREFIX=@A100_PREFIX@/toolchain-1.1.2/bin/riscv64-unknown-linux-gnu-
+A100_LLVM=@A100_PREFIX@/llvm-spacemit-f6ded0be
+A100_QEMU=@A100_PREFIX@/jdsk-qemu-10.0.2/bin/qemu-riscv64
+A100_QEMU_CPU=max,vlen=1024,elen=64,vext_spec=v1.0
+A100_QEMU_DEVICE_FACTORY=a100_support.native_device:make_device
+# Set once the compiler exists, e.g. mycompiler.factory:make_compiler
+A100_COMPILER_FACTORY=
+OPENBLAS_NUM_THREADS=1
+OMP_NUM_THREADS=1
+OPS_CATALOG_READONLY=1
+# Private attack broker: on (needs a configured broker) or off (generator default).
+COMPILER_WORKFLOW_ATTACK_CHECKS=@ATTACK_CHECKS@
+# Parallel coding attempts in git worktrees (hard cap).
+COMPILER_WORKFLOW_CONCURRENCY=3

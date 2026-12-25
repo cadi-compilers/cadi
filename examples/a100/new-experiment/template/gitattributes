@@ -1,0 +1,4 @@
+# Preserve upstream inputs and quoted source bytes exactly.
+ops/** -whitespace
+target/** -whitespace
+docs/compiler-agent/target-material/sources/** -whitespace

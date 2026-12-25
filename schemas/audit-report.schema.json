@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/audit-report.schema.json",
+  "title": "AuditReport",
+  "description": "The structured result of one audit invocation. The report is advisory: it classifies the run (stall, green-light defect, external blocker or healthy), lists evidenced findings, recommends CONTINUE / CHANGE_PLAN / BLOCKED, and proposes tasks or memory entries. It never edits the DAG by itself. A report blocks closure when its recommendation is BLOCKED or it carries a high-severity finding.",
+  "type": "object",
+  "required": ["trigger", "classification", "recommendation"],
+  "additionalProperties": true,
+  "properties": {
+    "invocation_id": { "type": "string" },
+    "trigger": { "type": "string", "enum": ["drive", "stop", "completion"] },
+    "optimization_round": { "type": "integer", "minimum": 0 },
+    "revision": { "type": "string" },
+    "classification": {
+      "type": "string",
+      "enum": ["healthy", "stall", "green-light-defect", "external-blocker", "inconclusive"]
+    },
+    "summary": { "type": "string" },
+    "root_cause": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity"],
+        "additionalProperties": true,
+        "properties": {
+          "pattern_id": { "type": "string" },
+          "symptom_class": { "type": "string" },
+          "stage": { "type": "string" },
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "evidence": { "type": "string" },
+          "detection": { "type": "string" },
+          "intervention": { "type": "string" }
+        }
+      }
+    },
+    "recommendation": { "type": "string", "enum": ["CONTINUE", "CHANGE_PLAN", "BLOCKED"] },
+    "proposed_tasks": { "type": "array", "items": { "type": "object" } },
+    "proposed_interface_changes": { "type": "array", "items": { "type": "string" } },
+    "memory_writes": {
+      "type": "array",
+      "description": "Proposed cross-project entries; the engine validates and stores them (source + evidence required, abstraction target-free).",
+      "items": { "type": "object" }
+    },
+    "consumed_memory_version": { "type": "string" },
+    "memory_checked_ids": { "type": "array", "items": { "type": "string" } },
+    "memory_match_ids": { "type": "array", "items": { "type": "string" } },
+    "confidence": { "type": "string" },
+    "at": { "type": "string" }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/execution-model.schema.json",
+  "title": "ExecutionModel",
+  "description": "The execution-model mapping authored by planning. Gate G3 is computed from this artifact: the parallel unit of work, a configurable worker count whose maximum is at least two, the work distribution mechanism and its partition policies, the synchronization requirements, the safety condition and the serial fallback. The values come from the project's target and environment facts; the workflow attaches no target meaning to them.",
+  "type": "object",
+  "required": ["schema_version", "work_unit", "worker_count", "distribution", "safety"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "work_unit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The language-level unit that executes independently (named from the workload/target facts)."
+    },
+    "worker_count": {
+      "type": "object",
+      "required": ["default", "max", "configurable"],
+      "additionalProperties": false,
+      "properties": {
+        "default": { "type": "integer", "minimum": 1 },
+        "max": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "At least two: the parallel path must be reachable. One is always a valid configuration."
+        },
+        "configurable": {
+          "type": "boolean",
+          "const": true,
+          "description": "The worker count is a runtime configuration; setting it to one is the serial configuration."
+        }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "required": ["mechanism", "partitions"],
+      "additionalProperties": false,
+      "properties": {
+        "mechanism": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How work units are assigned to workers."
+        },
+        "partitions": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The named partition policies the runtime supports.",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "synchronization": {
+      "type": "array",
+      "description": "The synchronization requirements between workers; may be empty when the units are independent.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Where each value came from: the recorded fact ids (F###) the execution-model claims were read from. Gate G3 surfaces a model that cites no active fact as an advisory finding -- a target claim with no provenance is indistinguishable from a guess.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "safety": {
+      "type": "object",
+      "required": ["condition", "fallback"],
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The condition under which concurrent workers preserve the result."
+        },
+        "fallback": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The behaviour when the condition does not hold."
+        }
+      }
+    }
+  }
+}

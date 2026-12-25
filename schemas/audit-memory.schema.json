@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/audit-memory.schema.json",
+  "title": "AuditMemory",
+  "description": "The cross-project audit memory: an advisory knowledge base of defect patterns found while running the workflow. It is data, not workflow procedure; the engine never reads it. Every entry must carry a source and evidence, and the abstraction field (used for retrieval) must stay free of target values.",
+  "type": "object",
+  "required": ["schema_version", "scope", "entries"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonically increasing base version; a run records which version it consumed so the audit stays reproducible."
+    },
+    "scope": { "type": "string" },
+    "note": { "type": "string" },
+    "notes": { "type": "string", "description": "Free-form markdown appended to the rendered view." },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/entry" }
+    }
+  },
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "required": ["id", "symptom_class", "abstraction", "trigger", "severity",
+                   "why_it_risks", "detection", "intervention", "evidence",
+                   "source", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^AM[0-9]+$" },
+        "symptom_class": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One line, feature-level; never an operator name."
+        },
+        "abstraction": {
+          "type": "object",
+          "description": "The retrieval key. Must contain no target values. All fields are optional; matching prefers the most specific.",
+          "required": ["stage"],
+          "additionalProperties": true,
+          "properties": {
+            "stage": { "type": "string", "minLength": 1 },
+            "execution_model_class": { "type": "string" },
+            "memory_model_class": { "type": "string" },
+            "interface_class": { "type": "string" },
+            "pipeline_shape": { "type": "string" },
+            "failure_kind": { "type": "string" },
+            "workload_features": { "type": "array", "items": { "type": "string" } },
+            "semantic_features": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "trigger": { "type": "string", "enum": ["stop", "completion", "both"] },
+        "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+        "why_it_risks": { "type": "string", "minLength": 1 },
+        "detection": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "intervention": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Exact artifacts, commits, commands and observed output. Required: no provenance, no entry.",
+          "items": { "type": "string" }
+        },
+        "source": {
+          "type": "object",
+          "required": ["project"],
+          "additionalProperties": true,
+          "properties": {
+            "project": { "type": "string", "minLength": 1 },
+            "revision": { "type": "string" },
+            "at": { "type": "string" }
+          }
+        },
+        "status": { "type": "string", "enum": ["collected", "applied", "rejected"] },
+        "outcome": {
+          "type": "string",
+          "enum": ["candidate", "verified", "rejected", "superseded"],
+          "description": "Graded validity, independent of lifecycle status: verified was re-confirmed against a real defect, candidate is an unconfirmed prior, rejected was tried and did not hold, superseded was replaced by a more precise entry. A new entry defaults to candidate."
+        }
+      }
+    }
+  }
+}

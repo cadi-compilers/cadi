@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/optimization-metrics.schema.json",
+  "title": "OptimizationMetrics",
+  "description": "The measured result of the optimization phase. Gate G9 is computed from this artifact: it derives the outcome from the numbers rather than trusting a flag, requires every correctness check to pass, and requires each check to cite the artifact it was verified against (a content digest, so a green check cannot outlive its evidence).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "metric",
+    "direction",
+    "baseline",
+    "final",
+    "goal",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The measured quantity, chosen from the recorded environment and target facts (for example an executed-operation count or a wall-clock median). The workflow attaches no meaning to the name."
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "lower_is_better",
+        "higher_is_better"
+      ]
+    },
+    "baseline": {
+      "type": "number"
+    },
+    "final": {
+      "type": "number"
+    },
+    "goal": {
+      "type": "string",
+      "enum": [
+        "improve",
+        "hold"
+      ],
+      "description": "improve requires the metric to move; hold only forbids a regression and must be an explicit, independently reviewed statement that no transformation was profitable."
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The correctness checks that must all pass at the optimized revision. Each check should cite an `evidence` path inside the project; the workflow stamps the file's sha256 when the artifact is recorded and gate G9 recomputes it, so the check is green only while that artifact is unchanged. An unattested check is not accepted.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "pass"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Project-relative path of the artifact this check was verified against."
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Content digest of `evidence`, stamped by the engine when the artifact is recorded."
+          }
+        }
+      }
+    },
+    "cross_check": {
+      "type": "object",
+      "description": "A measured runtime quantity recorded alongside the gated metric, so a lower static count is not mistaken for faster code. Optional, but expected when the gated metric is static.",
+      "required": [
+        "name",
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "revision": {
+      "type": "string",
+      "description": "The compiler revision the measurement was taken at."
+    },
+    "workload": {
+      "type": "object",
+      "description": "Optional workload identity and measurement metadata.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The project's evidence epoch when the measurement was taken. An accepted replan that resets tasks bumps the epoch, so a measurement taken against the replaced design can no longer be scored."
+    },
+    "objective_sha256": {
+      "type": "string",
+      "description": "Digest of AUDIT_OBJECTIVE.json when this measurement was taken. Stamping it makes the order auditable: an objective edited after the result was seen is detectable, and reported as an advisory observation."
+    },
+    "profile": {
+      "type": "object",
+      "description": "The real profiler's artifact for this round, so asserted post-transformation counters are verifiable. The engine stamps the artifact's digest; gate G9 surfaces an advisory finding when a round records none.",
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The profiling tool that was run (one of the tools the environment declares)."
+        },
+        "artifact": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to the recorded profile output."
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Digest of `artifact`, stamped by the engine at record time (not authored by hand)."
+        }
+      }
+    },
+    "program_identity": {
+      "type": "string",
+      "description": "Program content identity recorded with this measurement; G9 compares it with the current working program."
+    }
+  }
+}

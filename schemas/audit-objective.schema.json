@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/audit-objective.schema.json",
+  "title": "AuditObjective",
+  "description": "The optimization objective the audit agent owns: one headline metric and its direction, the required improvement and speed-up, the correctness checks that must stay green, and the maximum number of rounds.  Per-class floors are **not** scored (the engine rejects a `class_floors` field); express the objective as one metric.  Derived from the project's facts; the workflow never names a metric, a unit or a tool.",
+  "type": "object",
+  "required": [
+    "metric",
+    "direction",
+    "goal",
+    "min_improvement",
+    "required_speedup",
+    "max_rounds",
+    "checks"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric_class": {
+      "type": "string",
+      "description": "An opaque class label (memory/compute/time/cycles/other) that selects the roofline bound to compare against.  It is not a per-class enforcement: the workflow scores one headline metric."
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "lower_is_better",
+        "higher_is_better"
+      ]
+    },
+    "goal": {
+      "type": "string",
+      "enum": [
+        "improve",
+        "hold"
+      ]
+    },
+    "target": {
+      "type": "number",
+      "description": "An absolute target value, when the facts name one."
+    },
+    "upper_bound": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "The theoretical best value of the metric (a peak from the recorded facts / a measured microbenchmark recorded as a fact). Required when min_efficiency > 0, and the bound is only meaningful if the measurement cannot exceed it."
+    },
+    "min_efficiency": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Required achieved/theoretical fraction: the roofline gate. 0 means no efficiency gate.  It must sit near `achievable/upper_bound`: below it (a bar lowered until a disappointing result passes) or far above it (an unreachable threshold that drives round after round) is rejected."
+    },
+    "min_improvement": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Required fractional improvement of the metric."
+    },
+    "noise_fraction": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 1,
+      "description": "Measurement noise floor: a per-round gain at or below it is not a gain, and flat rounds do not justify another round."
+    },
+    "max_flat_rounds": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Stop reopening (change the plan) after this many consecutive rounds with a gain within the noise floor."
+    },
+    "noise_source": {
+      "type": "string",
+      "pattern": "^F[0-9]+$",
+      "description": "The Fact id (F###) recording the measurement spread the noise floor was derived from. Required when noise_fraction > 0: a guessed floor, or a superseded configuration's per-launch spread, classifies real gains as flat."
+    },
+    "required_speedup": {
+      "type": "number",
+      "minimum": 1,
+      "description": "Required baseline/final ratio; 1 means no speed-up requirement."
+    },
+    "max_rounds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "checks": {
+      "type": "array",
+      "description": "Correctness check names that must be present and passing in the measured result.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "derived_from": {
+      "type": "array",
+      "description": "Fact/decision ids the objective was derived from. When min_efficiency > 0 these must be Fact ids (F###): an assumed bound, or one back-computed from the measurement it scores, makes the efficiency gate circular. The engine additionally requires each named Fact to be active.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "achievable": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "The best value *independently* measured to be reachable on this machine (an environment probe, a reference kernel, or a recorded microbenchmark), not the generated compiler's own benchmark. Required when min_efficiency > 0: a required fraction is otherwise a free parameter, and a run can lower it until the result it already has passes."
+    },
+    "achievable_source": {
+      "type": "string",
+      "pattern": "^F[0-9]+$",
+      "description": "The Fact id (F###) that records the achievable value.  It must be active **input** evidence (origin=input); a fact the run produced from its own benchmark is self-evidence and is rejected."
+    }
+  }
+}

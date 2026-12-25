@@ -1,0 +1,31 @@
+{
+  "note": "Tokens scrubbed from generic defect-memory abstractions and imported priors. This list is not a ban on sourced hardware requirements in the A100-specialized workflow branch.",
+  "tokens": [
+    "ptx",
+    "ptxas",
+    "cuda",
+    "qemu",
+    "aarch64",
+    "arm64",
+    "armv",
+    "arm",
+    "riscv",
+    "risc",
+    "x86",
+    "neon",
+    "sve",
+    "avx",
+    "sse",
+    "nvidia",
+    "grace",
+    "neoverse",
+    "warp",
+    "simd",
+    "gpu",
+    "cpu",
+    "vulkan",
+    "opencl",
+    "metal",
+    "spirv"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://compiler-workflow.local/schemas/fuzz-campaign.schema.json",
+  "title": "SpecificationCampaign",
+  "description": "One specification-driven differential campaign. The held-out ring can be spent exactly once, at final validation, which leaves development with no pressure source: the corpus is what the implementation is iterated against, and touching the exam set destroys the measurement. A campaign is the third source -- its plan is enumerated from the DECLARED surface (workload.api_spec), the coverage matrix and a seed, so nothing in its derivation can read the held-out set and it may be run continuously. The engine never generates source: a plan row names a construct and an assignment over its declared parameters, and the project's own declared generator materialises it. The campaign's highest-value output is a CONTRADICTION with FRONTEND_COVERAGE.json, which gate G5 treats as a false statement in a recorded artifact rather than as a finding to note.",
+  "type": "object",
+  "required": ["schema_version", "generator", "reference", "results"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generator": { "type": "string", "minLength": 1, "description": "The project's command that materialised the plan rows into cases. A campaign with no generator cannot be re-run and its result cannot be attributed. It may not name the held-out set." },
+    "reference": { "type": "string", "minLength": 1, "description": "What each case was compared against (the corpus's own reference device or report). A differential campaign with no reference compared nothing." },
+    "seed": { "type": "string", "description": "The seed the plan was derived with; the same seed, specification and coverage matrix reproduce the same plan." },
+    "plan_digest": { "type": "string", "description": "The digest of the plan these results answer." },
+    "revision": { "type": "string", "description": "The revision the campaign ran against; a result from an earlier tree describes a different compiler." },
+    "at": { "type": "string" },
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "item", "outcome"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "description": "The plan row this answers." },
+          "item": { "type": "string", "minLength": 1, "description": "The declared construct." },
+          "outcome": {
+            "enum": ["handled", "refused", "mismatch", "generator-defect"],
+            "description": "handled: compiled, executed, compared equal. refused: rejected at compile time with a located diagnostic -- compliant for a declared-unsupported construct, a contradiction for an implemented one. mismatch: compiled and produced a different result from the reference; a defect, and defects are work. generator-defect: the generator could not produce a valid case, so the row carries no evidence."
+          },
+          "diagnostic": { "type": "string", "description": "The refusal text. Required when outcome is refused: a refusal is only compliant when it is located and specific, so recording the diagnostic is what stops a silent rejection passing as one." },
+          "observed": { "type": "string", "description": "What was observed. Required when outcome is mismatch." },
+          "parameters": { "type": "object", "description": "The parameter assignment the row exercised." }
+        }
+      }
+    }
+  }
+}
